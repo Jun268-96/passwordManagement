@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>비번저장소</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#18181b">
+    <link rel="icon" href="icons/icon.png">
+    <link rel="apple-touch-icon" href="icons/icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* 전역 스타일 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 50%, #e2e8f0 100%);
+            color: #1e293b;
+            overflow-x: hidden;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px 20px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* 비밀번호 설정 및 로그인 화면 */
+        .auth-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            padding: 32px;
+            text-align: center;
+        }
+
+        .auth-title {
+            font-size: 32px;
+            margin-bottom: 12px;
+            color: #0f172a;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+
+        .auth-subtitle {
+            font-size: 16px;
+            color: #64748b;
+            margin-bottom: 48px;
+            font-weight: 400;
+        }
+
+        .pin-display {
+            display: flex;
+            margin: 40px 0 48px 0;
+            gap: 16px;
+        }
+
+        .pin-dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background-color: #e2e8f0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid transparent;
+        }
+
+        .pin-dot.filled {
+            background-color: #18181b;
+            transform: scale(1.15);
+            box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.1);
+        }
+
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            width: 100%;
+            max-width: 300px;
+            margin: 0 auto;
+        }
+
+        .key-btn {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            font-size: 20px;
+            height: 64px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.1);
+            font-weight: 500;
+            color: #334155;
+        }
+
+        .key-btn:hover {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-color: #cbd5e1;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .key-btn:active {
+            transform: translateY(0) scale(0.98);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .error-message {
+            color: #dc2626;
+            margin-top: 24px;
+            font-size: 14px;
+            font-weight: 500;
+            background: rgba(220, 38, 38, 0.1);
+            padding: 12px 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(220, 38, 38, 0.2);
+        }
+
+        /* 홈 화면 스타일 */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 0 32px 0;
+            margin-bottom: 32px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .app-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #0f172a;
+            letter-spacing: -0.025em;
+        }
+
+        .settings-btn {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid #e2e8f0;
+            font-size: 24px;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 12px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .settings-btn:hover {
+            transform: rotate(90deg) scale(1.05);
+            color: #475569;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+            margin-top: 16px;
+        }
+
+        @media (min-width: 1200px) {
+            .card-container {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .account-card {
+            background: linear-gradient(135deg, #ffffff 0%, #fefefe 100%);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            border: 1px solid #f1f5f9;
+            backdrop-filter: blur(20px);
+        }
+
+        .account-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1), 0 4px 12px rgba(0, 0, 0, 0.05);
+            border-color: #e2e8f0;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #18181b 0%, #374151 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            margin-right: 16px;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(24, 24, 27, 0.15);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0f172a;
+            letter-spacing: -0.025em;
+        }
+
+        .card-content {
+            margin-bottom: 16px;
+        }
+
+        .info-label {
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 6px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+
+        .info-value-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .info-value {
+            font-size: 15px;
+            word-break: break-all;
+            color: #334155;
+            font-weight: 400;
+            padding: 8px 12px;
+            background: #f8fafc;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            flex-grow: 1;
+            margin-bottom: 0;
+        }
+
+        .password-container {
+            display: flex;
+            align-items: center;
+        }
+
+        .toggle-password, .copy-btn {
+            background: none;
+            border: none;
+            color: #64748b;
+            margin-left: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.2s;
+            padding: 4px;
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+
+        .toggle-password:hover, .copy-btn:hover {
+            background: #f1f5f9;
+            color: #475569;
+            transform: scale(1.1);
+        }
+
+        .card-actions {
+            display: flex;
+            justify-content: flex-end;
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            gap: 8px;
+        }
+
+        .edit-btn, .delete-btn {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid #e2e8f0;
+            cursor: pointer;
+            font-size: 16px;
+            color: #64748b;
+            transition: all 0.2s;
+            padding: 8px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .edit-btn:hover {
+            color: #3b82f6;
+            border-color: #bfdbfe;
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+        }
+
+        .delete-btn:hover {
+            color: #dc2626;
+            border-color: #fecaca;
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+        }
+
+        .fab {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, #18181b 0%, #374151 100%);
+            border-radius: 20px;
+            color: white;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15), 0 4px 12px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: none;
+            z-index: 10;
+        }
+
+        .fab:hover {
+            background: linear-gradient(135deg, #000000 0%, #1f2937 100%);
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .fab:active {
+            transform: translateY(-2px) scale(0.98);
+        }
+
+        /* 계정 추가/편집 화면 */
+        .account-form {
+            background: linear-gradient(135deg, #ffffff 0%, #fefefe 100%);
+            border-radius: 24px;
+            padding: 40px 36px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1), 0 4px 12px rgba(0, 0, 0, 0.05);
+            max-width: 500px;
+            margin: 40px auto;
+            border: 1px solid #f1f5f9;
+            backdrop-filter: blur(20px);
+        }
+
+        .form-title {
+            font-size: 24px;
+            margin-bottom: 32px;
+            color: #0f172a;
+            text-align: center;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #374155;
+            font-weight: 500;
+            letter-spacing: -0.01em;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 16px 18px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            color: #1e293b;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #18181b;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.1), 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .password-input-container {
+            position: relative;
+        }
+
+        .password-input {
+            width: 100%;
+            padding: 16px 18px;
+            padding-right: 50px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            color: #1e293b;
+        }
+
+        .password-input:focus {
+            outline: none;
+            border-color: #18181b;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.1), 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #64748b;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.2s;
+            padding: 4px;
+            border-radius: 6px;
+        }
+
+        .password-toggle:hover {
+            background: #f1f5f9;
+            color: #475569;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 32px;
+            gap: 16px;
+        }
+
+        .cancel-btn, .save-btn {
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            border: none;
+            font-weight: 500;
+            flex: 1;
+        }
+
+        .cancel-btn {
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            color: #475569;
+            border: 1px solid #cbd5e1;
+        }
+
+        .cancel-btn:hover {
+            background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+            transform: translateY(-1px);
+        }
+
+        .save-btn {
+            background: linear-gradient(135deg, #18181b 0%, #374151 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(24, 24, 27, 0.15);
+        }
+
+        .save-btn:hover {
+            background: linear-gradient(135deg, #000000 0%, #1f2937 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(24, 24, 27, 0.2);
+        }
+
+        /* 설치 안내 배너 */
+        .install-banner {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(135deg, #18181b 0%, #374151 100%);
+            color: white;
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 -10px 25px rgba(0, 0, 0, 0.15);
+            z-index: 100;
+            backdrop-filter: blur(20px);
+        }
+
+        .install-message {
+            font-size: 15px;
+            font-weight: 400;
+        }
+
+        .install-btn {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            color: #18181b;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 24px;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(255, 255, 255, 0.1);
+        }
+
+        .install-btn:hover {
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 255, 255, 0.15);
+        }
+
+        .close-banner {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            margin-left: 20px;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+            padding: 4px;
+            border-radius: 6px;
+        }
+
+        .close-banner:hover {
+            opacity: 1;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* 반응형 디자인 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 16px;
+            }
+            
+            .account-form {
+                margin: 20px auto;
+                padding: 28px 24px;
+            }
+            
+            .fab {
+                bottom: 24px;
+                right: 24px;
+                width: 56px;
+                height: 56px;
+                font-size: 24px;
+            }
+            
+            .card-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 초기 설정 화면 -->
+    <div id="setupScreen" class="auth-screen">
+        <h1 class="auth-title">비번저장소</h1>
+        <p class="auth-subtitle">4자리 숫자 비밀번호를 설정해주세요</p>
+        <div class="pin-display">
+            <div class="pin-dot" id="setupDot1"></div>
+            <div class="pin-dot" id="setupDot2"></div>
+            <div class="pin-dot" id="setupDot3"></div>
+            <div class="pin-dot" id="setupDot4"></div>
+        </div>
+        <div class="keypad" id="setupKeypad">
+            <button class="key-btn" data-key="1">1</button>
+            <button class="key-btn" data-key="2">2</button>
+            <button class="key-btn" data-key="3">3</button>
+            <button class="key-btn" data-key="4">4</button>
+            <button class="key-btn" data-key="5">5</button>
+            <button class="key-btn" data-key="6">6</button>
+            <button class="key-btn" data-key="7">7</button>
+            <button class="key-btn" data-key="8">8</button>
+            <button class="key-btn" data-key="9">9</button>
+            <button class="key-btn" data-key="clear">지우기</button>
+            <button class="key-btn" data-key="0">0</button>
+            <button class="key-btn" data-key="next">다음</button>
+        </div>
+        <p id="setupStepText">1단계: 비밀번호 입력</p>
+        <p id="setupErrorMsg" class="error-message"></p>
+    </div>
+
+    <!-- 로그인 화면 -->
+    <div id="loginScreen" class="auth-screen hidden">
+        <h1 class="auth-title">비번저장소</h1>
+        <p class="auth-subtitle">4자리 숫자 비밀번호를 입력해주세요</p>
+        <div class="pin-display">
+            <div class="pin-dot" id="loginDot1"></div>
+            <div class="pin-dot" id="loginDot2"></div>
+            <div class="pin-dot" id="loginDot3"></div>
+            <div class="pin-dot" id="loginDot4"></div>
+        </div>
+        <div class="keypad" id="loginKeypad">
+            <button class="key-btn" data-key="1">1</button>
+            <button class="key-btn" data-key="2">2</button>
+            <button class="key-btn" data-key="3">3</button>
+            <button class="key-btn" data-key="4">4</button>
+            <button class="key-btn" data-key="5">5</button>
+            <button class="key-btn" data-key="6">6</button>
+            <button class="key-btn" data-key="7">7</button>
+            <button class="key-btn" data-key="8">8</button>
+            <button class="key-btn" data-key="9">9</button>
+            <button class="key-btn" data-key="clear">지우기</button>
+            <button class="key-btn" data-key="0">0</button>
+            <button class="key-btn" data-key="enter">확인</button>
+        </div>
+        <p id="loginErrorMsg" class="error-message"></p>
+    </div>
+
+    <!-- 홈 화면 -->
+    <div id="homeScreen" class="hidden">
+        <div class="container">
+            <div class="header">
+                <h1 class="app-title">비번저장소</h1>
+                <button class="settings-btn" id="settingsBtn">⚙️</button>
+            </div>
+            <div class="card-container" id="accountCards">
+                <!-- 계정 카드가 동적으로 추가됨 -->
+            </div>
+            <button class="fab" id="addAccountBtn">+</button>
+        </div>
+    </div>
+
+    <!-- 계정 추가/편집 화면 -->
+    <div id="accountFormScreen" class="hidden">
+        <div class="container">
+            <div class="account-form">
+                <h2 class="form-title" id="formTitle">계정 추가</h2>
+                <div class="form-group">
+                    <label class="form-label" for="serviceTitle">서비스명</label>
+                    <input type="text" id="serviceTitle" class="form-input" placeholder="예: 구글 계정">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="serviceUsername">아이디</label>
+                    <input type="text" id="serviceUsername" class="form-input" placeholder="아이디 입력">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="servicePassword">비밀번호</label>
+                    <div class="password-input-container">
+                        <input type="password" id="servicePassword" class="password-input" placeholder="비밀번호 입력">
+                        <button type="button" class="password-toggle" id="toggleFormPassword">👁️</button>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button class="cancel-btn" id="cancelFormBtn">취소</button>
+                    <button class="save-btn" id="saveAccountBtn">저장</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 설치 안내 배너 -->
+    <div id="installBanner" class="install-banner hidden">
+        <div class="install-message">홈 화면에 추가하여 더 편리하게 사용해보세요!</div>
+        <div>
+            <button class="install-btn" id="installBtn">설치하기</button>
+            <button class="close-banner" id="closeBannerBtn">×</button>
+        </div>
+    </div>
+
+    <script>
+        // 기본 데이터 구조 및 유틸리티 함수
+        let ENCRYPTION_KEY = 'student_account_encryption_key'; // 암호화 키 (사용자 비밀번호로 대체됨)
+        let currentPin = ''; // 현재 입력 중인 핀
+        let firstPin = ''; // 첫 번째 입력한 핀 (설정 단계)
+        let setupStep = 1; // 비밀번호 설정 단계
+        let editingAccountId = null; // 현재 편집 중인 계정 ID
+
+        // 암호화 함수 (간단한 XOR 암호화)
+        function encrypt(text, key) {
+            let result = '';
+            for (let i = 0; i < text.length; i++) {
+                result += String.fromCharCode(text.charCodeAt(i) ^ key.charCodeAt(i % key.length));
+            }
+            // 유니코드 문자를 처리하기 위해 encodeURIComponent 사용
+            return btoa(encodeURIComponent(result));
+        }
+
+        // 복호화 함수
+        function decrypt(encrypted, key) {
+            try {
+                const text = decodeURIComponent(atob(encrypted));
+                let result = '';
+                for (let i = 0; i < text.length; i++) {
+                    result += String.fromCharCode(text.charCodeAt(i) ^ key.charCodeAt(i % key.length));
+                }
+                return result;
+            } catch (e) {
+                console.error('복호화 오류:', e);
+                return '';
+            }
+        }
+
+        // 계정 데이터 저장
+        function saveAccounts(accounts) {
+            const encryptedData = encrypt(JSON.stringify(accounts), ENCRYPTION_KEY);
+            localStorage.setItem('accounts', encryptedData);
+        }
+
+        // 계정 데이터 불러오기
+        function loadAccounts() {
+            const encryptedData = localStorage.getItem('accounts');
+            if (!encryptedData) return [];
+            
+            try {
+                return JSON.parse(decrypt(encryptedData, ENCRYPTION_KEY));
+            } catch (e) {
+                console.error('계정 데이터 로드 오류:', e);
+                return [];
+            }
+        }
+
+        // 화면 전환 함수
+        function showScreen(screenId) {
+            document.querySelectorAll('body > div').forEach(screen => {
+                screen.classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        // 초기화 함수
+        function initApp() {
+            // 마스터 비밀번호 확인
+            const hasPassword = localStorage.getItem('masterPin') !== null;
+            
+            if (hasPassword) {
+                // 로그인 화면 표시
+                showScreen('loginScreen');
+                setupLoginScreen();
+            } else {
+                // 비밀번호 설정 화면 표시
+                showScreen('setupScreen');
+                setupPinScreen();
+            }
+
+            // PWA 설치 관련 설정
+            setupPWA();
+        }
+
+        // 비밀번호 설정 화면 초기화
+        function setupPinScreen() {
+            currentPin = '';
+            updatePinDisplay('setup');
+            
+            // 키패드 이벤트 리스너 설정
+            document.getElementById('setupKeypad').addEventListener('click', (e) => {
+                if (e.target.classList.contains('key-btn')) {
+                    const key = e.target.getAttribute('data-key');
+                    handleSetupKeyPress(key);
+                }
+            });
+        }
+
+        // 설정 화면 키 입력 처리
+        function handleSetupKeyPress(key) {
+            const errorMsg = document.getElementById('setupErrorMsg');
+            errorMsg.textContent = '';
+            
+            if (key === 'clear') {
+                currentPin = '';
+            } else if (key === 'next') {
+                if (currentPin.length !== 4) {
+                    errorMsg.textContent = '4자리 비밀번호를 모두 입력해주세요';
+                    return;
+                }
+                
+                if (setupStep === 1) {
+                    // 첫 번째 입력 완료, 재확인 단계로
+                    firstPin = currentPin;
+                    currentPin = '';
+                    setupStep = 2;
+                    document.getElementById('setupStepText').textContent = '2단계: 비밀번호 확인';
+                } else {
+                    // 비밀번호 확인
+                    if (currentPin === firstPin) {
+                        // 비밀번호 설정 완료
+                        ENCRYPTION_KEY = currentPin; // 암호화 키 설정
+                        localStorage.setItem('masterPin', encrypt(currentPin, currentPin));
+                        
+                        // 빈 계정 목록으로 초기화
+                        saveAccounts([]);
+                        
+                        // 홈 화면으로 이동
+                        setTimeout(() => {
+                            showScreen('homeScreen');
+                            setupHomeScreen();
+                        }, 100);
+                    } else {
+                        errorMsg.textContent = '비밀번호가 일치하지 않습니다. 다시 시도해주세요';
+                        setupStep = 1;
+                        currentPin = '';
+                        document.getElementById('setupStepText').textContent = '1단계: 비밀번호 입력';
+                    }
+                }
+            } else if (currentPin.length < 4) {
+                currentPin += key;
+            }
+            
+            updatePinDisplay('setup');
+        }
+
+        // 로그인 화면 초기화
+        function setupLoginScreen() {
+            currentPin = '';
+            updatePinDisplay('login');
+            
+            // 키패드 이벤트 리스너 설정
+            document.getElementById('loginKeypad').addEventListener('click', (e) => {
+                if (e.target.classList.contains('key-btn')) {
+                    const key = e.target.getAttribute('data-key');
+                    handleLoginKeyPress(key);
+                }
+            });
+        }
+
+        // 로그인 화면 키 입력 처리
+        function handleLoginKeyPress(key) {
+            const errorMsg = document.getElementById('loginErrorMsg');
+            errorMsg.textContent = '';
+            
+            if (key === 'clear') {
+                currentPin = '';
+            } else if (key === 'enter') {
+                if (currentPin.length !== 4) {
+                    errorMsg.textContent = '4자리 비밀번호를 모두 입력해주세요';
+                    return;
+                }
+                
+                // 저장된 비밀번호와 비교
+                const savedPin = localStorage.getItem('masterPin');
+                try {
+                    const decryptedPin = decrypt(savedPin, currentPin);
+                    if (decryptedPin === currentPin) {
+                        // 로그인 성공
+                        ENCRYPTION_KEY = currentPin; // 암호화 키 설정
+                        
+                        // 홈 화면으로 이동
+                        showScreen('homeScreen');
+                        setupHomeScreen();
+                    } else {
+                        throw new Error('불일치');
+                    }
+                } catch (e) {
+                    errorMsg.textContent = '비밀번호가 일치하지 않습니다';
+                    currentPin = '';
+                    updatePinDisplay('login');
+                }
+            } else if (currentPin.length < 4) {
+                currentPin += key;
+            }
+            
+            updatePinDisplay('login');
+        }
+
+        // 핀 표시 업데이트
+        function updatePinDisplay(screen) {
+            for (let i = 1; i <= 4; i++) {
+                const dot = document.getElementById(`${screen}Dot${i}`);
+                dot.classList.toggle('filled', i <= currentPin.length);
+            }
+        }
+
+        // 홈 화면 초기화
+        function setupHomeScreen() {
+            const accounts = loadAccounts();
+            renderAccountCards(accounts);
+            
+            // 계정 추가 버튼 이벤트 리스너
+            document.getElementById('addAccountBtn').addEventListener('click', () => {
+                editingAccountId = null;
+                document.getElementById('formTitle').textContent = '계정 추가';
+                document.getElementById('serviceTitle').value = '';
+                document.getElementById('serviceUsername').value = '';
+                document.getElementById('servicePassword').value = '';
+                showScreen('accountFormScreen');
+            });
+            
+            // 설정 버튼 이벤트 리스너
+            document.getElementById('settingsBtn').addEventListener('click', () => {
+                if (confirm('비밀번호를 재설정하시겠습니까? 모든 데이터가 초기화됩니다.')) {
+                    localStorage.clear();
+                    location.reload();
+                }
+            });
+            
+            // 계정 폼 버튼 이벤트 리스너 설정
+            document.getElementById('cancelFormBtn').addEventListener('click', () => {
+                showScreen('homeScreen');
+            });
+            
+            document.getElementById('saveAccountBtn').addEventListener('click', saveAccount);
+            
+            // 비밀번호 토글 버튼 이벤트 리스너
+            document.getElementById('toggleFormPassword').addEventListener('click', (e) => {
+                const passwordInput = document.getElementById('servicePassword');
+                if (passwordInput.type === 'password') {
+                    passwordInput.type = 'text';
+                    e.target.textContent = '🔒';
+                } else {
+                    passwordInput.type = 'password';
+                    e.target.textContent = '👁️';
+                }
+            });
+        }
+
+        // 계정 카드 렌더링
+        function renderAccountCards(accounts) {
+            const container = document.getElementById('accountCards');
+            container.innerHTML = '';
+
+            if (accounts.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #64748b; width: 100%;">저장된 계정이 없습니다. 우측 하단의 + 버튼을 눌러 추가해주세요.</p>';
+                return;
+            }
+            
+            accounts.forEach(account => {
+                const card = document.createElement('div');
+                card.className = 'account-card';
+                card.innerHTML = `
+                    <div class="card-header">
+                        <div class="card-icon">${account.title.charAt(0)}</div>
+                        <h3 class="card-title">${account.title}</h3>
+                    </div>
+                    <div class="card-actions">
+                        <button class="edit-btn" data-id="${account.id}">✏️</button>
+                        <button class="delete-btn" data-id="${account.id}">🗑️</button>
+                    </div>
+                    <div class="card-content">
+                        <p class="info-label">아이디</p>
+                        <div class="info-value-container">
+                            <p class="info-value">${account.username || '설정되지 않음'}</p>
+                            ${account.username ? `<button class="copy-btn" data-type="username" data-id="${account.id}">📋</button>` : ''}
+                        </div>
+                        
+                        <p class="info-label">비밀번호</p>
+                        <div class="password-container">
+                            <p class="info-value" id="pw-${account.id}">${account.password ? '••••••••' : '설정되지 않음'}</p>
+                            ${account.password ? `<button class="toggle-password" data-id="${account.id}">👁️</button><button class="copy-btn" data-type="password" data-id="${account.id}">📋</button>` : ''}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+                
+                // 비밀번호 토글 버튼 이벤트 리스너
+                const toggleBtn = card.querySelector('.toggle-password');
+                if (toggleBtn) {
+                    toggleBtn.addEventListener('click', (e) => {
+                        const accountId = e.target.getAttribute('data-id');
+                        const pwElement = document.getElementById(`pw-${accountId}`);
+                        const accountData = accounts.find(a => a.id === accountId);
+                        
+                        if (pwElement.textContent === '••••••••') {
+                            pwElement.textContent = accountData.password;
+                            e.target.textContent = '🔒';
+                        } else {
+                            pwElement.textContent = '••••••••';
+                            e.target.textContent = '👁️';
+                        }
+                    });
+                }
+
+                // 복사 버튼 이벤트 리스너
+                card.querySelectorAll('.copy-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const accountId = e.target.getAttribute('data-id');
+                        const type = e.target.getAttribute('data-type');
+                        const accountData = accounts.find(a => a.id === accountId);
+                        const textToCopy = type === 'username' ? accountData.username : accountData.password;
+                        copyToClipboard(textToCopy, e.target);
+                    });
+                });
+                
+                // 편집 버튼 이벤트 리스너
+                const editBtn = card.querySelector('.edit-btn');
+                editBtn.addEventListener('click', (e) => {
+                    const accountId = e.target.getAttribute('data-id');
+                    editAccount(accountId);
+                });
+                
+                // 삭제 버튼 이벤트 리스너
+                const deleteBtn = card.querySelector('.delete-btn');
+                deleteBtn.addEventListener('click', (e) => {
+                    const accountId = e.target.getAttribute('data-id');
+                    if (confirm('정말 이 계정을 삭제하시겠습니까?')) {
+                        deleteAccount(accountId);
+                    }
+                });
+            });
+        }
+
+        // 클립보드 복사 함수
+        function copyToClipboard(text, element) {
+            if (!navigator.clipboard) {
+                const textArea = document.createElement("textarea");
+                textArea.value = text;
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    showCopyFeedback(element, '복사됨!');
+                } catch (err) {
+                    showCopyFeedback(element, '복사 실패');
+                }
+                document.body.removeChild(textArea);
+                return;
+            }
+            navigator.clipboard.writeText(text).then(function() {
+                showCopyFeedback(element, '복사됨!');
+            }, function(err) {
+                showCopyFeedback(element, '복사 실패');
+            });
+        }
+
+        function showCopyFeedback(element, message) {
+            const originalText = element.innerHTML;
+            element.innerHTML = message;
+            element.disabled = true;
+            setTimeout(() => {
+                element.innerHTML = originalText;
+                element.disabled = false;
+            }, 1500);
+        }
+
+        // 계정 저장 함수
+        function saveAccount() {
+            const title = document.getElementById('serviceTitle').value.trim();
+            const username = document.getElementById('serviceUsername').value.trim();
+            const password = document.getElementById('servicePassword').value;
+            
+            if (!title) {
+                alert('서비스명을 입력해주세요');
+                return;
+            }
+            
+            const accounts = loadAccounts();
+            
+            if (editingAccountId) {
+                // 기존 계정 업데이트
+                const index = accounts.findIndex(a => a.id === editingAccountId);
+                if (index !== -1) {
+                    accounts[index].title = title;
+                    accounts[index].username = username;
+                    accounts[index].password = password;
+                }
+            } else {
+                // 새 계정 추가
+                const newId = 'account_' + Date.now();
+                accounts.push({
+                    id: newId,
+                    title,
+                    username,
+                    password
+                });
+            }
+            
+            // 데이터 저장 및 홈 화면으로 이동
+            saveAccounts(accounts);
+            showScreen('homeScreen');
+            renderAccountCards(accounts);
+        }
+
+        // 계정 편집 함수
+        function editAccount(accountId) {
+            const accounts = loadAccounts();
+            const account = accounts.find(a => a.id === accountId);
+            
+            if (account) {
+                editingAccountId = accountId;
+                document.getElementById('formTitle').textContent = '계정 편집';
+                document.getElementById('serviceTitle').value = account.title;
+                document.getElementById('serviceUsername').value = account.username;
+                document.getElementById('servicePassword').value = account.password;
+                showScreen('accountFormScreen');
+            }
+        }
+
+        // 계정 삭제 함수
+        function deleteAccount(accountId) {
+            let accounts = loadAccounts();
+            accounts = accounts.filter(a => a.id !== accountId);
+            saveAccounts(accounts);
+            renderAccountCards(accounts);
+        }
+
+        // PWA 관련 설정
+        function setupPWA() {
+            // 서비스 워커 등록
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('service-worker.js')
+                        .then(registration => {
+                            console.log('Service Worker 등록 완료:', registration.scope);
+                        })
+                        .catch(error => {
+                            console.log('Service Worker 등록 실패:', error);
+                        });
+                });
+            }
+            
+            // 설치 배너 관련 설정
+            let deferredPrompt;
+            const installBanner = document.getElementById('installBanner');
+            const installBtn = document.getElementById('installBtn');
+            const closeBannerBtn = document.getElementById('closeBannerBtn');
+            
+            window.addEventListener('beforeinstallprompt', (e) => {
+                // 설치 프롬프트 저장
+                e.preventDefault();
+                deferredPrompt = e;
+                
+                // 설치 배너 표시
+                installBanner.classList.remove('hidden');
+            });
+            
+            installBtn.addEventListener('click', () => {
+                // 설치 배너 숨기기
+                installBanner.classList.add('hidden');
+                
+                // 설치 프롬프트 표시
+                deferredPrompt.prompt();
+                
+                // 사용자 응답 처리
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('사용자가 설치 프롬프트를 수락했습니다');
+                    } else {
+                        console.log('사용자가 설치 프롬프트를 거부했습니다');
+                    }
+                    deferredPrompt = null;
+                });
+            });
+            
+            closeBannerBtn.addEventListener('click', () => {
+                installBanner.classList.add('hidden');
+            });
+        }
+
+        // 앱 초기화
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html> 

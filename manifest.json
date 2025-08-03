@@ -1,0 +1,17 @@
+{
+  "name": "비번저장소",
+  "short_name": "비번저장소",
+  "description": "안전한 비밀번호 관리 애플리케이션",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#18181b",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "icons/icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+} 
